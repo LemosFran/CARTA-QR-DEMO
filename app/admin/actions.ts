@@ -24,6 +24,13 @@ function textValue(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function getSiteUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  if (configured) return configured;
+  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return productionDomain ? `https://${productionDomain}` : "http://localhost:3000";
+}
+
 export async function signInAction(formData: FormData) {
   const supabase = await createClient();
   const email = textValue(formData, "email");
@@ -39,7 +46,7 @@ export async function signUpAction(formData: FormData) {
   const password = textValue(formData, "password");
   const fullName = textValue(formData, "full_name");
   if (password.length < 10 || fullName.length < 2) redirect("/admin/login?error=signup");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = getSiteUrl();
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: `${siteUrl}/auth/callback` } });
   if (error) redirect("/admin/login?error=signup");
   if (!data.session) redirect("/admin/login?check-email=1");
@@ -199,7 +206,7 @@ export async function createInviteAction(formData: FormData) {
   else if (previousInvite) redirect("/admin/team?error=duplicate");
   const { data: invite, error: insertError } = await supabase.from("bar_invites").insert({ bar_id: bar.id, email, role: "staff", created_by: user.id }).select("id").single();
   if (insertError || !invite) redirect("/admin/team?error=duplicate");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = getSiteUrl();
   const { error: emailError } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${siteUrl}/auth/callback` } });
   if (emailError) {
     await supabase.from("bar_invites").delete().eq("id", invite.id);
