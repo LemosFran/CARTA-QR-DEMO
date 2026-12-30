@@ -32,7 +32,11 @@ La base de datos, sus políticas RLS y el bucket privado `bar-media` ya están c
    - Si vas a probar autenticación en deploys Preview, agregá también el callback de cada preview o un patrón de preview que corresponda a tu dominio de Vercel.
 7. Probá `/admin/login`, registrá el usuario propietario, confirmá el correo si Supabase lo solicita y creá el establecimiento. Luego probá la ruta pública `/bar/TU-SLUG`.
 
-No es necesario “conectar” una segunda base desde Vercel: la app habla con el proyecto Supabase mediante la URL y la publishable key. Supabase Auth también necesita los callback URLs del paso 6 para confirmar cuentas y aceptar invitaciones.
+No hace falta configurar una conexión Postgres en Vercel: la app usa la URL y la publishable key de Supabase. Supabase Auth también necesita los callback URLs del paso 6 para confirmar cuentas y aceptar invitaciones.
+
+La integración de Supabase en Vercel puede generar `SUPABASE_PUBLISHABLE_KEY` o la variable legacy `SUPABASE_ANON_KEY`. `next.config.ts` las convierte en la variable pública que usa esta app, sin exponer ninguna secret key.
+
+Si la integración conectó un proyecto Supabase nuevo y vacío, abrí ese mismo proyecto desde **Open in Supabase → SQL Editor**, pegá el contenido completo de `supabase/bootstrap-fresh-project.sql` y ejecutalo una sola vez. Esto crea el esquema, políticas RLS, bucket privado y trigger de perfiles. No lo ejecutes en el proyecto que ya tiene las migraciones aplicadas ni en una base con datos que quieras conservar.
 
 ## Trabajo diario
 
