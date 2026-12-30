@@ -92,7 +92,8 @@ export async function saveCategoryAction(formData: FormData) {
   const type = textValue(formData, "type");
   const displayOrder = Number(textValue(formData, "display_order") || 0);
   if (!name || (type !== "food" && type !== "drink") || !Number.isInteger(displayOrder)) redirect("/admin/categories?error=invalid");
-  const values = { bar_id: bar.id, name, description: description || null, type, display_order: displayOrder, is_active: id ? formData.get("is_active") === "on" : true };
+  const categoryType: "food" | "drink" = type === "food" ? "food" : "drink";
+  const values = { bar_id: bar.id, name, description: description || null, type: categoryType, display_order: displayOrder, is_active: id ? formData.get("is_active") === "on" : true };
   const { error } = id ? await supabase.from("categories").update(values).eq("id", id).eq("bar_id", bar.id) : await supabase.from("categories").insert(values);
   if (error) redirect("/admin/categories?error=save");
   revalidatePath("/admin/categories");
