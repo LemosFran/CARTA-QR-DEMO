@@ -1,49 +1,99 @@
 # Carta QR
 
-Carta QR is a Spanish-language digital menu and administration app for bars and restaurants. It uses Next.js App Router, TypeScript, Tailwind CSS, Supabase Auth, PostgreSQL, RLS, and private Supabase Storage.
+Carta QR es una carta gastronómica digital en español para bares y restaurantes. Incluye menú público, administración de productos y categorías, acceso para propietarios y equipo, y fotos en Supabase Storage.
 
-## Local setup
+## Servicios del proyecto
 
-1. Install Node.js 20.9 or newer.
-2. Install dependencies with `npm install`.
-3. Copy `.env.example` to `.env.local` and use the project URL and publishable key from Supabase **Project Settings → API Keys**.
-4. Set `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
-5. In Supabase **Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` to the redirect allow list. For a deployed app, add its HTTPS callback URL and change `NEXT_PUBLIC_SITE_URL` in Vercel.
-6. Run `npm run dev` and open `http://localhost:3000`.
+- **GitHub:** [LemosFran/CARTA-QR-DEMO](https://github.com/LemosFran/CARTA-QR-DEMO)
+- **Supabase:** proyecto `CARTA-QR-DEMO`, región São Paulo (`sa-east-1`), referencia `qsiitjcqgqfvhobiopas`
+- **Hosting recomendado:** Vercel, conectado al repositorio de GitHub
 
-The `/preview` route is a design sample with clearly labelled demonstration content. Public establishment routes such as `/bar/my-restaurant` load only from Supabase.
+La base de datos, sus políticas RLS y el bucket privado `bar-media` ya están creados. No hay que crear otra base ni cargar un volcado manual.
 
-## Supabase
+## Primera publicación en Vercel
 
-The project currently uses Supabase project `qsiitjcqgqfvhobiopas` in `sa-east-1` (São Paulo). Its schema and RLS policies are kept in `supabase/migrations/`.
+1. Iniciá sesión en [Vercel](https://vercel.com/) y elegí **Add New → Project**.
+2. Importá `LemosFran/CARTA-QR-DEMO` desde GitHub. Si Vercel todavía no tiene permiso para verlo, autorizá el acceso a ese repositorio.
+3. Dejá **Framework Preset: Next.js**, **Root Directory: `./`** y la rama de producción `main`. Vercel detecta los comandos de Next.js automáticamente.
+4. En **Environment Variables**, cargá estas tres variables en **Production**, **Preview** y **Development**:
 
-The migrations have been applied to the new development project. For a different project, apply the migrations in order with the Supabase CLI after linking it. Do not run schema migrations automatically in production.
+   | Nombre | Valor |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://qsiitjcqgqfvhobiopas.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | La publishable key `sb_publishable_…` del proyecto Supabase |
+   | `NEXT_PUBLIC_SITE_URL` | La URL pública de Vercel, por ejemplo `https://carta-qr-demo.vercel.app` |
 
-The `bar-media` bucket is private. Product images live under `{bar-id}/products/`; logos and covers under `{bar-id}/brand/{logo|cover}/`. Browser uploads are converted to WebP and checked before upload. The public menu receives short-lived signed URLs only for active bars.
+   La publishable key está diseñada para usarse desde el navegador; RLS limita lo que puede hacer cada visitante. **No pongas una secret key ni `service_role` en Vercel ni en el repo.** La app no necesita una contraseña de base de datos ni una cadena `DATABASE_URL`.
 
-Only the Supabase URL and publishable key are required in the application. Never add a service role or secret key to the browser or repository.
+5. Elegí **Deploy**. Cuando Vercel muestre la URL asignada, confirmá que `NEXT_PUBLIC_SITE_URL` coincida exactamente con esa URL, sin `/` al final. Si cambiaste una variable después del primer deploy, volvé a desplegar porque las variables `NEXT_PUBLIC_…` quedan incorporadas durante la compilación.
+6. En Supabase, abrí **Authentication → URL Configuration**:
+   - **Site URL:** la URL pública de producción de Vercel.
+   - **Redirect URLs:** agregá `http://localhost:3000/auth/callback` y `https://TU-DOMINIO-VERCEL/auth/callback`.
+   - Si vas a probar autenticación en deploys Preview, agregá también el callback de cada preview o un patrón de preview que corresponda a tu dominio de Vercel.
+7. Probá `/admin/login`, registrá el usuario propietario, confirmá el correo si Supabase lo solicita y creá el establecimiento. Luego probá la ruta pública `/bar/TU-SLUG`.
 
-## First use
+No es necesario “conectar” una segunda base desde Vercel: la app habla con el proyecto Supabase mediante la URL y la publishable key. Supabase Auth también necesita los callback URLs del paso 6 para confirmar cuentas y aceptar invitaciones.
 
-1. Open `/admin/login` and create an account. Confirm the email if Supabase asks for it, then sign in.
-2. Create the establishment name and slug in `/admin/setup`.
-3. Add categories, products, photos, and public contact details from the panel.
-4. Share `/bar/{slug}` with customers.
-5. Owners can invite staff from `/admin/team`; the employee receives an email sign-in link and can then accept the invitation.
+## Trabajo diario
 
-The team invitation flow uses Supabase Auth email delivery. Configure the Supabase Auth site URL and redirect allow list for each environment. The default Supabase mail sender has rate limits; production may need a custom SMTP provider.
+### Editar la carta
 
-## Commands
+Entrá en `https://TU-DOMINIO-VERCEL/admin/login`. Desde el panel podés crear categorías y productos, actualizar precios y disponibilidad, cargar fotos, editar la identidad del local e invitar personas al equipo. La ruta pública para compartir es `https://TU-DOMINIO-VERCEL/bar/TU-SLUG`.
 
-- `npm run dev` — local development
-- `npm run lint` — ESLint
-- `npm run typecheck` — TypeScript
-- `npm run build` — production build
+### Cambiar el código
 
-## Images and licensing
+1. Cloná el repo y entrá en la carpeta:
 
-The demonstration menu uses Unsplash image URLs. Unsplash's license permits free commercial use without required attribution, while separate rights for any recognizable people, marks, or artwork shown in a photo can still apply. Establishments should upload their own product and brand photos for production. [Unsplash License](https://unsplash.com/license).
+   ```bash
+   git clone https://github.com/LemosFran/CARTA-QR-DEMO.git
+   cd CARTA-QR-DEMO
+   ```
 
-## Deployment
+2. Instalá dependencias y prepará el entorno local:
 
-Import the GitHub repository in Vercel. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL` for the deployment environment. Add `${NEXT_PUBLIC_SITE_URL}/auth/callback` to Supabase Auth's redirect allow list. Apply reviewed migrations separately before switching traffic.
+   ```bash
+   npm ci
+   cp .env.example .env.local
+   ```
+
+3. En `.env.local`, completá los mismos valores de Supabase y usá `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
+4. Trabajá y verificá los cambios:
+
+   ```bash
+   npm run dev
+   npm run lint
+   npm run typecheck
+   npm run build
+   ```
+
+5. Hacé commit y push a `main`. Vercel despliega automáticamente los cambios de `main`; las otras ramas generan deploys Preview si esa integración sigue habilitada.
+
+`.env.local` es solo para tu computadora y está ignorado por Git. Para traer variables desde un proyecto Vercel ya conectado, también podés usar `vercel link` y `vercel env pull .env.local` con la CLI de Vercel.
+
+## Cambios de base de datos
+
+Las migraciones SQL versionadas viven en `supabase/migrations/`. Para modificar el esquema, instalá la [Supabase CLI](https://supabase.com/docs/guides/cli), creá una migración, revisala y aplicala al proyecto:
+
+```bash
+npx supabase login
+npx supabase link --project-ref qsiitjcqgqfvhobiopas
+npx supabase migration new nombre_del_cambio
+# Editá el nuevo archivo SQL en supabase/migrations/
+npx supabase db push
+```
+
+Después, subí la migración al repo. No cambies el esquema a mano en producción sin guardar también su migración. Toda tabla expuesta debe tener RLS y políticas revisadas.
+
+## Variables de entorno
+
+`.env.example` muestra los nombres necesarios, sin valores privados. En esta app la URL y la publishable key de Supabase son públicas por diseño; la seguridad de los datos depende de RLS, Auth y las políticas de Storage. Nunca copies una secret key, `service_role`, password de Postgres o token personal en el código, README o GitHub.
+
+## Rutas útiles
+
+- `/` — presentación del proyecto
+- `/preview` — muestra visual con contenido de demostración
+- `/admin/login` — acceso al panel
+- `/admin/setup` — crear un establecimiento
+- `/bar/[slug]` — carta pública
+
+Las fotos reales se guardan en el bucket privado `bar-media` y el menú recibe URLs firmadas de duración limitada. La muestra usa imágenes de Unsplash; para producción, cada local debe cargar sus propias fotos. [Licencia de Unsplash](https://unsplash.com/license).
