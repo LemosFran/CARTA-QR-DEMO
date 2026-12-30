@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main className="landing"><nav className="landing-nav"><Link className="wordmark" href="/">carta.</Link></nav><section className="landing-content"><p className="eyebrow">NO ENCONTRAMOS ESA MESA</p><h1>Esta carta no está disponible.</h1><p>Revisá el enlace o volvé a la página principal.</p><Link className="button-primary" href="/">Volver al inicio ↗</Link></section></main>; }
