@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { MenuType, PublicMenu } from "@/lib/types";
 import { formatPrice } from "@/lib/format-price";
@@ -54,7 +55,7 @@ export function MenuExperience({ menu, demo = false }: { menu: PublicMenu; demo?
         })}
         {!hasAny && <div className="empty-menu"><span>—</span><h3>{query ? "No encontramos eso." : "Estamos preparando la carta."}</h3><p>{query ? "Probá con otro nombre o ingrediente." : "Volvé en un ratito para ver lo que salió de cocina."}</p></div>}
       </section>
-      <footer className="menu-footer"><span>HECHO PARA DISFRUTAR DESPACIO</span><a href="/">Carta <b>↗</b></a><span>BUEN PROVECHO.</span></footer>
+      <footer className="menu-footer"><span>HECHO PARA DISFRUTAR DESPACIO</span><Link href="/">Carta <b>↗</b></Link><span>BUEN PROVECHO.</span></footer>
     </main>
   );
 }
