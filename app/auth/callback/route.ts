@@ -6,7 +6,11 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL("/admin/invitations/accept", request.url));
+    if (!error) {
+      const next = request.nextUrl.searchParams.get("next");
+      const destination = next === "/admin/reset-password" ? next : "/admin/invitations/accept";
+      return NextResponse.redirect(new URL(destination, request.url));
+    }
   }
   return NextResponse.redirect(new URL("/admin/login?error=credentials", request.url));
 }

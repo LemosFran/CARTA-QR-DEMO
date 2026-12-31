@@ -31,6 +31,36 @@ export async function signInAction(formData: FormData) {
   redirect("/admin");
 }
 
+export async function requestPasswordResetAction(formData: FormData) {
+  const supabase = await createClient();
+  const email = textValue(formData, "email").toLowerCase();
+  if (!email) redirect("/admin/recovery?error=invalid");
+  const siteUrl = getSiteUrl();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl}/auth/callback?next=%2Fadmin%2Freset-password`,
+  });
+  if (error) {
+    console.error("Supabase password reset request failed", { code: error.code, status: error.status });
+    redirect(`/admin/recovery?error=${error.status === 429 ? "rate-limit" : "send"}`);
+  }
+  redirect("/admin/recovery?sent=1");
+}
+
+export async function updatePasswordAction(formData: FormData) {
+  const password = textValue(formData, "password");
+  const confirmation = textValue(formData, "password_confirmation");
+  if (password.length < 10 || password !== confirmation) redirect("/admin/reset-password?error=invalid");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/admin/login?error=recovery");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    console.error("Supabase password update failed", { code: error.code });
+    redirect("/admin/reset-password?error=save");
+  }
+  redirect("/admin");
+}
+
 export async function signUpAction(formData: FormData) {
   const supabase = await createClient();
   const email = textValue(formData, "email");
