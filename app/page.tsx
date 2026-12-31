@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { MenuExperience } from "@/components/menu";
 import { getPublicMenu } from "@/lib/menu";
+import { placeholderMenu } from "@/lib/placeholder-menu";
 import { PRIMARY_BAR_SLUG } from "@/lib/single-bar";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const menu = await getPublicMenu(PRIMARY_BAR_SLUG);
-  if (!menu) return { title: "Carta · En preparación", robots: { index: false, follow: false } };
+  if (!menu) return { title: "La Casa · Carta de muestra", description: "Una carta de ejemplo para ver la experiencia pública." };
   const title = `${menu.bar.name} · Carta`;
   const description = menu.bar.description ?? `Explorá la carta de ${menu.bar.name}.`;
   return {
@@ -22,6 +22,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const menu = await getPublicMenu(PRIMARY_BAR_SLUG);
-  if (menu) return <MenuExperience menu={menu} />;
-  return <main className="admin-body"><section className="auth-wrap"><Link className="wordmark" href="/">carta.</Link><h1>La carta se está preparando.</h1><p className="admin-muted">Cuando esté lista, va a aparecer acá y este enlace va a seguir siendo el mismo.</p><Link className="button-secondary" href="/admin/login">Entrar al panel ↗</Link></section></main>;
+  return <MenuExperience menu={menu ?? placeholderMenu} placeholder={!menu} />;
 }
