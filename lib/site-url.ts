@@ -1,11 +1,13 @@
 export function getSiteUrl() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
-  if (configured) return configured;
-
-  const vercelHost =
-    process.env.VERCEL_ENV === "production"
+  const isVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
+  if (isVercel) {
+    const vercelHost = process.env.VERCEL_ENV === "production"
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL
       : process.env.VERCEL_URL;
+    if (vercelHost) return `https://${vercelHost}`;
+  }
 
-  return vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
+  if (configured && (!isVercel || !/^https?:\/\/localhost(?::\d+)?$/i.test(configured))) return configured;
+  return isVercel ? "https://carta-qr-demo-nine.vercel.app" : "http://localhost:3000";
 }
