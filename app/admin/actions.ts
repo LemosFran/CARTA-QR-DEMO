@@ -41,6 +41,9 @@ export async function signUpAction(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: `${siteUrl}/auth/callback` } });
   if (error) {
     console.error("Supabase sign-up failed", { code: error.code, status: error.status });
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      redirect("/admin/login?error=signup-rate-limit");
+    }
     redirect("/admin/login?error=signup");
   }
   if (!data.session) redirect("/admin/login?check-email=1");
