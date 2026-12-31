@@ -2,21 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/site-url";
+import { PRIMARY_BAR_SLUG } from "@/lib/single-bar";
 
 async function currentMember() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
-  const { data: members } = await supabase.from("bar_members").select("bar_id,role,created_at").eq("user_id", user.id).order("created_at");
-  if (!members?.length) redirect("/admin/setup");
-  const cookieStore = await cookies();
-  const activeId = cookieStore.get("active_bar_id")?.value;
-  const member = members.find((item) => item.bar_id === activeId) ?? members[0];
-  const { data: bar } = await supabase.from("bars").select("id,name,slug,currency,is_active,description,primary_color,address,phone,instagram_url,logo_path,cover_path").eq("id", member.bar_id).single();
+  const { data: bar } = await supabase.from("bars").select("id,name,slug,currency,is_active,description,primary_color,address,phone,instagram_url,logo_path,cover_path").eq("slug", PRIMARY_BAR_SLUG).maybeSingle();
   if (!bar) redirect("/admin/setup");
+  const { data: member } = await supabase.from("bar_members").select("role").eq("bar_id", bar.id).eq("user_id", user.id).maybeSingle();
+  if (!member) redirect("/admin/setup?error=member");
   return { supabase, user, bar, role: member.role as "owner" | "staff" };
 }
 
@@ -61,29 +58,18 @@ export async function createBarAction(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
   const name = textValue(formData, "name");
-  const slug = textValue(formData, "slug").toLowerCase();
-  const { data: bar, error } = await supabase.from("bars").insert({ name, slug, created_by: user.id }).select("id").single();
-  if (error || !bar) redirect("/admin/setup?error=slug");
+  if (name.length < 2 || name.length > 100) redirect("/admin/setup?error=invalid");
+  const { data: bar, error } = await supabase.from("bars").insert({ name, slug: PRIMARY_BAR_SLUG, created_by: user.id }).select("id").single();
+  if (error || !bar) {
+    console.error("Single establishment setup failed", { code: error?.code });
+    redirect(`/admin/setup?error=${error?.code === "23505" ? "exists" : "database"}`);
+  }
   const { error: membershipError } = await supabase.from("bar_members").insert({ bar_id: bar.id, user_id: user.id, role: "owner" });
   if (membershipError) redirect("/admin/setup?error=setup");
   const { error: settingsError } = await supabase.from("menu_settings").insert({ bar_id: bar.id });
   if (settingsError) redirect("/admin/setup?error=setup");
-  const cookieStore = await cookies();
-  cookieStore.set("active_bar_id", bar.id, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" });
   revalidatePath("/admin");
-  redirect("/admin");
-}
-
-export async function selectBarAction(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
-  const barId = textValue(formData, "bar_id");
-  const { data: membership } = await supabase.from("bar_members").select("bar_id").eq("user_id", user.id).eq("bar_id", barId).maybeSingle();
-  if (!membership) redirect("/admin");
-  const cookieStore = await cookies();
-  cookieStore.set("active_bar_id", barId, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" });
-  revalidatePath("/admin");
+  revalidatePath("/");
   redirect("/admin");
 }
 
@@ -101,7 +87,7 @@ export async function saveCategoryAction(formData: FormData) {
   const { error } = id ? await supabase.from("categories").update(values).eq("id", id).eq("bar_id", bar.id) : await supabase.from("categories").insert(values);
   if (error) redirect("/admin/categories?error=save");
   revalidatePath("/admin/categories");
-  revalidatePath(`/bar/${bar.slug}`);
+  revalidatePath("/");
   redirect("/admin/categories?saved=1");
 }
 
@@ -112,7 +98,7 @@ export async function deleteCategoryAction(formData: FormData) {
   const { error } = await supabase.from("categories").delete().eq("id", id).eq("bar_id", bar.id);
   if (error) redirect("/admin/categories?error=in-use");
   revalidatePath("/admin/categories");
-  revalidatePath(`/bar/${bar.slug}`);
+  revalidatePath("/");
   redirect("/admin/categories?saved=1");
 }
 
@@ -139,7 +125,7 @@ export async function saveProductAction(formData: FormData) {
   if (oldImage && oldImage !== imagePath) await supabase.storage.from("bar-media").remove([oldImage]);
   revalidatePath("/admin/products");
   revalidatePath("/admin");
-  revalidatePath(`/bar/${bar.slug}`);
+  revalidatePath("/");
   redirect("/admin/products?saved=1");
 }
 
@@ -152,7 +138,7 @@ export async function deleteProductAction(formData: FormData) {
   if (existing?.image_path) await supabase.storage.from("bar-media").remove([existing.image_path]);
   revalidatePath("/admin/products");
   revalidatePath("/admin");
-  revalidatePath(`/bar/${bar.slug}`);
+  revalidatePath("/");
   redirect("/admin/products?saved=1");
 }
 
@@ -169,7 +155,7 @@ export async function saveSettingsAction(formData: FormData) {
   if (error) redirect("/admin/settings?error=save");
   const { error: settingsError } = await supabase.from("menu_settings").update({ settings: { font_style: fontStyle } }).eq("bar_id", bar.id);
   if (settingsError) redirect("/admin/settings?error=save");
-  revalidatePath(`/bar/${bar.slug}`);
+  revalidatePath("/");
   revalidatePath("/admin");
   redirect("/admin/settings?saved=1");
 }
@@ -188,7 +174,7 @@ export async function saveBarAssetAction(formData: FormData) {
     : await supabase.from("bars").update({ cover_path: path }).eq("id", bar.id);
   if (error) redirect("/admin/settings?error=save");
   if (oldPath && oldPath !== path) await supabase.storage.from("bar-media").remove([oldPath]);
-  revalidatePath(`/bar/${bar.slug}`);
+  revalidatePath("/");
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=1");
 }

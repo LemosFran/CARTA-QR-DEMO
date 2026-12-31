@@ -30,7 +30,7 @@ La base de datos, sus políticas RLS y el bucket privado `bar-media` ya están c
    - **Site URL:** la URL pública de producción de Vercel.
    - **Redirect URLs:** agregá `http://localhost:3000/auth/callback` y `https://TU-DOMINIO-VERCEL/auth/callback`.
    - Si vas a probar autenticación en deploys Preview, agregá también el callback de cada preview o un patrón de preview que corresponda a tu dominio de Vercel.
-7. Probá `/admin/login`, registrá el usuario propietario, confirmá el correo si Supabase lo solicita y creá el establecimiento. Luego probá la ruta pública `/bar/TU-SLUG`.
+7. Probá `/admin/login`, registrá el usuario propietario, confirmá el correo si Supabase lo solicita y completá el nombre del local una sola vez. La carta pública queda en la URL principal del sitio.
 
 No hace falta configurar una conexión Postgres en Vercel: la app usa la URL y la publishable key de Supabase. Supabase Auth también necesita los callback URLs del paso 6 para confirmar cuentas y aceptar invitaciones.
 
@@ -44,7 +44,7 @@ El bootstrap desde SQL Editor no registra el historial de las siete migraciones 
 
 ### Editar la carta
 
-Entrá en `https://TU-DOMINIO-VERCEL/admin/login`. Desde el panel podés crear categorías y productos, actualizar precios y disponibilidad, cargar fotos, editar la identidad del local e invitar personas al equipo. La ruta pública para compartir es `https://TU-DOMINIO-VERCEL/bar/TU-SLUG`.
+Entrá en `https://TU-DOMINIO-VERCEL/admin/login`. Desde el panel podés crear categorías y productos, actualizar precios y disponibilidad, cargar fotos, editar la identidad del local e invitar personas al equipo. La carta pública vive en `https://TU-DOMINIO-VERCEL/`; esa dirección no cambia al editar el nombre del local.
 
 ### Cambiar el código
 
@@ -113,9 +113,8 @@ npx supabase migration repair --status applied 20261230140037 --remote
 ## Rutas útiles
 
 - `/` — presentación del proyecto
-- `/preview` — muestra visual con contenido de demostración
+- `/` — carta pública fija del establecimiento
 - `/admin/login` — acceso al panel
-- `/admin/setup` — crear un establecimiento
-- `/bar/[slug]` — carta pública
+- `/admin/setup` — configurar el nombre del establecimiento una sola vez
 
 Las fotos reales se guardan en el bucket privado `bar-media` y el menú recibe URLs firmadas de duración limitada. La muestra usa imágenes de Unsplash; para producción, cada local debe cargar sus propias fotos. [Licencia de Unsplash](https://unsplash.com/license).

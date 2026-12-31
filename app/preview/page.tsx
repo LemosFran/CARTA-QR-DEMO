@@ -1,6 +1,5 @@
-import type { Metadata } from "next";
-import { MenuExperience } from "@/components/menu";
-import { demoMenu } from "@/lib/demo-menu";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Casa Brava · Carta de muestra", robots: { index: false, follow: false } };
-export default function PreviewPage() { return <MenuExperience menu={demoMenu} demo />; }
+export default function PreviewPage() {
+  redirect("/");
+}
