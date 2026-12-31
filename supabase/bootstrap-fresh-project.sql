@@ -4,6 +4,21 @@
 
 begin;
 
+do $bootstrap_guard$
+begin
+  if to_regclass('public.bars') is not null
+    or to_regclass('public.profiles') is not null
+    or to_regclass('public.bar_members') is not null
+    or to_regclass('public.categories') is not null
+    or to_regclass('public.products') is not null
+    or to_regclass('public.menu_settings') is not null
+    or to_regclass('public.bar_invites') is not null
+    or exists (select 1 from storage.buckets where id = 'bar-media') then
+    raise exception 'Carta QR bootstrap aborted: this project already contains app tables or the bar-media bucket.';
+  end if;
+end;
+$bootstrap_guard$;
+
 -- Migration 20261230132934_initial_schema.sql
 create extension if not exists pgcrypto with schema extensions;
 
@@ -419,5 +434,25 @@ create policy bar_invites_recipient_accept on public.bar_invites for update to a
 ) with check (
   lower(bar_invites.email) = lower((select private.current_user_email())) and bar_invites.accepted_at is not null and bar_invites.expires_at > now()
 );
+
+do $bootstrap_verify$
+begin
+  if exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname = any(array['bars','profiles','bar_members','categories','products','menu_settings','bar_invites'])
+      and c.relkind = 'r'
+      and not c.relrowsecurity
+  ) then
+    raise exception 'Carta QR bootstrap verification failed: a public app table does not have RLS enabled.';
+  end if;
+
+  if not exists (select 1 from storage.buckets where id = 'bar-media' and public = false) then
+    raise exception 'Carta QR bootstrap verification failed: bar-media is missing or public.';
+  end if;
+end;
+$bootstrap_verify$;
 
 commit;
