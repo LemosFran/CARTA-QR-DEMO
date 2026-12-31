@@ -38,6 +38,8 @@ La integración de Supabase en Vercel puede generar `SUPABASE_PUBLISHABLE_KEY` o
 
 Si la integración conectó un proyecto Supabase nuevo y vacío, abrí ese mismo proyecto desde **Open in Supabase → SQL Editor**, pegá el contenido completo de `supabase/bootstrap-fresh-project.sql` y ejecutalo una sola vez. Esto crea el esquema, políticas RLS, bucket privado y trigger de perfiles. No lo ejecutes en el proyecto que ya tiene las migraciones aplicadas ni en una base con datos que quieras conservar.
 
+El bootstrap desde SQL Editor no registra el historial de las siete migraciones en Supabase. Antes de usar `db push` en ese proyecto, seguí **Registrar el bootstrap manual** en la sección de cambios de base de datos.
+
 ## Trabajo diario
 
 ### Editar la carta
@@ -87,6 +89,22 @@ npx supabase db push
 ```
 
 Después, subí la migración al repo. No cambies el esquema a mano en producción sin guardar también su migración. Toda tabla expuesta debe tener RLS y políticas revisadas.
+
+### Registrar el bootstrap manual
+
+Si instalaste `bootstrap-fresh-project.sql` desde SQL Editor, conectá la CLI a ese proyecto y marcá como aplicadas las migraciones que ya están en la base. Esto actualiza el historial; no vuelve a ejecutar el SQL:
+
+```bash
+npx supabase login
+npx supabase link --project-ref TU-REFERENCIA-DE-PROYECTO
+npx supabase migration repair --status applied 20261230132934 --remote
+npx supabase migration repair --status applied 20261230133903 --remote
+npx supabase migration repair --status applied 20261230134118 --remote
+npx supabase migration repair --status applied 20261230134651 --remote
+npx supabase migration repair --status applied 20261230135133 --remote
+npx supabase migration repair --status applied 20261230135538 --remote
+npx supabase migration repair --status applied 20261230140037 --remote
+```
 
 ## Variables de entorno
 
