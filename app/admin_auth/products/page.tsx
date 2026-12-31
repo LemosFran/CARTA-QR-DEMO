@@ -15,6 +15,9 @@ export default async function ProductsPage({ searchParams }: Props) {
   ]);
   const categories = categoryResult.data ?? [];
   const products = await Promise.all((productResult.data ?? []).map(async (product) => {
+    if (product.image_path?.startsWith("https://images.unsplash.com/")) {
+      return { ...product, price: Number(product.price), image_url: product.image_path };
+    }
     const { data } = product.image_path ? await supabase.storage.from("bar-media").createSignedUrl(product.image_path, 60 * 30) : { data: null };
     return { ...product, price: Number(product.price), image_url: data?.signedUrl ?? null };
   }));
