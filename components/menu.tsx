@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import type { MenuType, PublicMenu } from "@/lib/types";
 import { formatPrice } from "@/lib/format-price";
 
-export function MenuExperience({ menu }: { menu: PublicMenu }) {
+export function MenuExperience({ menu, placeholder = false }: { menu: PublicMenu; placeholder?: boolean }) {
   const [type, setType] = useState<MenuType>("food");
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -30,6 +30,7 @@ export function MenuExperience({ menu }: { menu: PublicMenu }) {
         <div className="hero-index">01 <span>/</span> 04</div>
       </header>
 
+      {placeholder && <div className="placeholder-ribbon">Carta de muestra · productos y precios de ejemplo</div>}
       <section className="menu-content" aria-label="Carta del establecimiento">
         <div className="menu-intro"><div><p className="eyebrow ink">BUENO, ¿QUÉ SE TE ANTOJA?</p><h2>La carta<span>.</span></h2></div><p className="menu-note">Comidas y bebidas<br />siempre al día.</p></div>
         <div className="menu-controls">
