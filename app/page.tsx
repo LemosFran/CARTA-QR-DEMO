@@ -1,5 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { MenuExperience } from "@/components/menu";
+import { getPublicMenu } from "@/lib/menu";
+import { PRIMARY_BAR_SLUG } from "@/lib/single-bar";
 
-export default function HomePage() {
-  return <main className="landing"><nav className="landing-nav"><Link className="wordmark" href="/">carta.</Link><Link href="/admin/login">Entrar al panel ↗</Link></nav><section className="landing-content"><p className="eyebrow">CARTAS DIGITALES PARA MESA LARGA</p><h1>Lo rico también se lee.</h1><p>Una carta clara, cuidada y siempre al día. Una experiencia hecha para abrir desde el teléfono y quedarse un rato.</p><div className="landing-actions"><Link className="button-primary" href="/preview">Ver carta de muestra ↗</Link><Link className="button-secondary" href="/admin/login">Administrar mi carta</Link></div></section></main>;
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const menu = await getPublicMenu(PRIMARY_BAR_SLUG);
+  if (!menu) return { title: "Carta · En preparación", robots: { index: false, follow: false } };
+  const title = `${menu.bar.name} · Carta`;
+  const description = menu.bar.description ?? `Explorá la carta de ${menu.bar.name}.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { title, description, type: "website", images: menu.bar.cover_url ? [{ url: menu.bar.cover_url }] : [] },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function HomePage() {
+  const menu = await getPublicMenu(PRIMARY_BAR_SLUG);
+  if (menu) return <MenuExperience menu={menu} />;
+  return <main className="admin-body"><section className="auth-wrap"><Link className="wordmark" href="/">carta.</Link><h1>La carta se está preparando.</h1><p className="admin-muted">Cuando esté lista, va a aparecer acá y este enlace va a seguir siendo el mismo.</p><Link className="button-secondary" href="/admin/login">Entrar al panel ↗</Link></section></main>;
 }
