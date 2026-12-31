@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
 async function currentMember() {
   const supabase = await createClient();
@@ -24,13 +25,6 @@ function textValue(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function getSiteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  if (configured) return configured;
-  const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return productionDomain ? `https://${productionDomain}` : "http://localhost:3000";
-}
-
 export async function signInAction(formData: FormData) {
   const supabase = await createClient();
   const email = textValue(formData, "email");
@@ -48,7 +42,10 @@ export async function signUpAction(formData: FormData) {
   if (password.length < 10 || fullName.length < 2) redirect("/admin/login?error=signup");
   const siteUrl = getSiteUrl();
   const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: `${siteUrl}/auth/callback` } });
-  if (error) redirect("/admin/login?error=signup");
+  if (error) {
+    console.error("Supabase sign-up failed", { code: error.code, status: error.status });
+    redirect("/admin/login?error=signup");
+  }
   if (!data.session) redirect("/admin/login?check-email=1");
   redirect("/admin/setup");
 }
