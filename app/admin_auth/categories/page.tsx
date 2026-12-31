@@ -6,7 +6,7 @@ import { getAdminContext } from "@/lib/admin";
 
 export default async function CategoriesPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const { supabase, bar, role } = await getAdminContext();
-  if (role !== "owner") redirect("/admin");
+  if (role !== "owner") redirect("/admin_auth");
   const { data: categories } = await supabase.from("categories").select("id,name,type,description,display_order,is_active").eq("bar_id", bar.id).order("display_order");
   const params = await searchParams;
   const message = params.error === "in-use" ? "No se puede eliminar una categoría que todavía tiene productos." : params.error ? "No pudimos guardar la categoría. Revisá los campos." : params.saved ? "Cambios guardados." : null;

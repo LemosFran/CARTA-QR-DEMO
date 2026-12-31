@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { saveProductAction } from "@/app/admin/actions";
+import { createUploadUrlAction, saveProductAction } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
 import { optimizedWebp } from "@/lib/optimize-image";
 
@@ -22,8 +22,8 @@ export function ProductForm({ barId, categories, product }: { barId: string; cat
       const file = (form.elements.namedItem("image") as HTMLInputElement).files?.[0];
       if (file) {
         const blob = await optimizedWebp(file);
-        const path = `${barId}/products/${crypto.randomUUID()}.webp`;
-        const { error } = await createClient().storage.from("bar-media").upload(path, blob, { contentType: "image/webp", cacheControl: "3600", upsert: false });
+        const { path, token } = await createUploadUrlAction("product");
+        const { error } = await createClient().storage.from("bar-media").uploadToSignedUrl(path, token, blob, { contentType: "image/webp", cacheControl: "3600" });
         if (error) throw new Error("No pudimos subir la imagen. Revisá el archivo e intentá de nuevo.");
         (form.elements.namedItem("image_path") as HTMLInputElement).value = path;
       }

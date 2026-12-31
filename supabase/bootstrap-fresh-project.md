@@ -451,6 +451,8 @@ create policy bar_invites_recipient_accept on public.bar_invites for update to a
   lower(bar_invites.email) = lower((select private.current_user_email())) and bar_invites.accepted_at is not null and bar_invites.expires_at > now()
 );
 
+alter table public.bars alter column created_by drop not null;
+
 do $bootstrap_verify$
 begin
   if exists (
@@ -472,4 +474,5 @@ end;
 $bootstrap_verify$;
 
 commit;
+
 ```

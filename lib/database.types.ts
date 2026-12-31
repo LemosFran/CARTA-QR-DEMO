@@ -94,7 +94,7 @@ export type Database = {
           address: string | null
           cover_path: string | null
           created_at: string
-          created_by: string
+          created_by: string | null
           currency: string
           description: string | null
           id: string
@@ -112,7 +112,7 @@ export type Database = {
           address?: string | null
           cover_path?: string | null
           created_at?: string
-          created_by: string
+          created_by?: string | null
           currency?: string
           description?: string | null
           id?: string
@@ -129,7 +129,7 @@ export type Database = {
           address?: string | null
           cover_path?: string | null
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           currency?: string
           description?: string | null
           id?: string
@@ -453,4 +453,3 @@ export const Constants = {
     },
   },
 } as const
-

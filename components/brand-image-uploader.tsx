@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { saveBarAssetAction } from "@/app/admin/actions";
+import { createUploadUrlAction, saveBarAssetAction } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
 import { optimizedWebp } from "@/lib/optimize-image";
 
@@ -17,8 +17,8 @@ export function BrandImageUploader({ barId, kind, currentUrl }: { barId: string;
     try {
       const blob = await optimizedWebp(file);
       setPreview(URL.createObjectURL(blob));
-      const path = `${barId}/brand/${kind}/${crypto.randomUUID()}.webp`;
-      const { error } = await createClient().storage.from("bar-media").upload(path, blob, { contentType: "image/webp", cacheControl: "3600", upsert: false });
+      const { path, token } = await createUploadUrlAction(kind);
+      const { error } = await createClient().storage.from("bar-media").uploadToSignedUrl(path, token, blob, { contentType: "image/webp", cacheControl: "3600" });
       if (error) throw new Error("No pudimos subir la imagen. Revisá el archivo e intentá de nuevo.");
       const formData = new FormData();
       formData.set("kind", kind);

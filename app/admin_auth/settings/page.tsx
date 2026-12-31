@@ -6,7 +6,7 @@ import { getAdminContext } from "@/lib/admin";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const { bar, role, supabase } = await getAdminContext();
-  if (role !== "owner") redirect("/admin");
+  if (role !== "owner") redirect("/admin_auth");
   const [logo, cover] = await Promise.all([
     bar.logo_path ? supabase.storage.from("bar-media").createSignedUrl(bar.logo_path, 60 * 30) : Promise.resolve({ data: null }),
     bar.cover_path ? supabase.storage.from("bar-media").createSignedUrl(bar.cover_path, 60 * 30) : Promise.resolve({ data: null }),
