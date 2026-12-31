@@ -36,7 +36,7 @@ No hace falta configurar una conexión Postgres en Vercel: la app usa la URL y l
 
 La integración de Supabase en Vercel puede generar `SUPABASE_PUBLISHABLE_KEY` o la variable legacy `SUPABASE_ANON_KEY`. `next.config.ts` las convierte en la variable pública que usa esta app, sin exponer ninguna secret key.
 
-Si la integración conectó un proyecto Supabase nuevo y vacío, abrí ese mismo proyecto desde **Open in Supabase → SQL Editor**, pegá el contenido completo de `supabase/bootstrap-fresh-project.sql` y ejecutalo una sola vez. Esto crea el esquema, políticas RLS, bucket privado y trigger de perfiles. No lo ejecutes en el proyecto que ya tiene las migraciones aplicadas ni en una base con datos que quieras conservar.
+Si la integración conectó un proyecto Supabase nuevo y vacío, abrí ese mismo proyecto desde **Open in Supabase → SQL Editor**, pegá el contenido completo de `supabase/bootstrap-fresh-project.sql` o del archivo `supabase/bootstrap-fresh-project.md` y ejecutalo una sola vez. Esto crea el esquema, políticas RLS, bucket privado y trigger de perfiles. No lo ejecutes en el proyecto que ya tiene las migraciones aplicadas ni en una base con datos que quieras conservar.
 
 El bootstrap desde SQL Editor no registra el historial de las siete migraciones en Supabase. Antes de usar `db push` en ese proyecto, seguí **Registrar el bootstrap manual** en la sección de cambios de base de datos.
 
