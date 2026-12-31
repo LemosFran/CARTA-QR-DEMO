@@ -64,7 +64,7 @@ export const placeholderMenu: PublicMenu = {
       display_order: 1,
       is_active: true,
       products: [
-        { id: "placeholder-lemonade", category_id: "placeholder-zero", name: "Limonada de menta", description: "Limón exprimido, menta fresca y almíbar liviano.", price: 3900, image_path: null, image_url: photo("photo-1513558161293-cdaf765edfd47"), is_available: true, is_featured: false, badge: "De estación", display_order: 0 },
+        { id: "placeholder-lemonade", category_id: "placeholder-zero", name: "Limonada de menta", description: "Limón exprimido, menta fresca y almíbar liviano.", price: 3900, image_path: null, image_url: photo("photo-1513558161293-cdaf765edfd47"), is_available: true, is_featured: false, badge: "Temporada", display_order: 0 },
       ],
     },
   ],

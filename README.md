@@ -27,7 +27,7 @@ La base de datos, las políticas RLS y el bucket `bar-media` ya están creados. 
    La publishable key se usa desde el navegador. La secret key la usan únicamente las acciones del servidor del panel. Si Vercel ya tiene `SUPABASE_SERVICE_ROLE_KEY` desde la integración, también sirve.
 
 5. Elegí **Deploy**. Cuando Vercel muestre la URL asignada, confirmá que `NEXT_PUBLIC_SITE_URL` coincida exactamente con esa URL, sin `/` al final. Si cambiaste una variable después del primer deploy, volvé a desplegar porque las variables `NEXT_PUBLIC_…` quedan incorporadas durante la compilación.
-6. Abrí `https://TU-DOMINIO-VERCEL/admin_auth` y configurá el nombre del local. La carta pública queda en la URL principal del sitio.
+6. Abrí `https://TU-DOMINIO-VERCEL/admin_auth`. El panel crea una carta de ejemplo y abre el CRUD de productos; podés cambiar el nombre del local después desde Ajustes.
 
 No hace falta configurar una conexión Postgres ni Supabase Auth en Vercel. Nunca pongas la secret key en el navegador ni en el repositorio.
 
