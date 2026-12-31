@@ -65,6 +65,7 @@ export async function getAdminContext() {
         name: product.name,
         description: product.description,
         price: product.price,
+        image_path: product.image_url,
         is_available: product.is_available,
         is_featured: product.is_featured,
         badge: product.badge,

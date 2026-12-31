@@ -13,6 +13,7 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .hero-logo{width:42px;height:42px;border-radius:50%;object-fit:cover}
 .product-admin-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px;border:1px solid #e1ded7;background:#fffefa;cursor:pointer;font-size:11px}.product-admin-summary::-webkit-details-marker{display:none}.product-admin-summary>span:first-child{display:grid;gap:5px}.product-admin-summary small{color:#77746d}.danger-button{border:1px solid #c9a69a;background:transparent;color:#9a432e;padding:9px 12px;font-size:10px;cursor:pointer}
+.admin-product-heading{display:flex!important;align-items:center;gap:12px}.admin-product-heading>span{display:grid;gap:5px}.admin-product-thumb{width:48px;height:48px;object-fit:cover;border-radius:3px}
 .brand-uploads{display:grid;grid-template-columns:1fr 1fr;gap:16px}.brand-uploader{border:1px solid #e1ded7;background:#fffefa;padding:14px;display:grid;align-content:start;gap:12px}.brand-logo-preview{width:132px;height:132px;border-radius:50%;object-fit:cover;border:1px solid #e1ded7}
 @media(max-width:700px){.brand-uploads{grid-template-columns:1fr}}
 .stats-grid{grid-template-columns:repeat(4,1fr)}

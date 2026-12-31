@@ -18,13 +18,21 @@ export const getPublicMenu = cache(async (slug: string): Promise<PublicMenu | nu
   const { data: settingsData, error: settingsError } = await supabase.from("menu_settings").select("settings").eq("bar_id", barData.id).maybeSingle();
   if (settingsError) throw new Error("No se pudo cargar la carta.");
 
-  const paths = [barData.logo_path, barData.cover_path, ...(productData ?? []).map((item) => item.image_path)].filter((path): path is string => Boolean(path));
+  const paths = [barData.logo_path, barData.cover_path, ...(productData ?? []).map((item) => item.image_path)]
+    .filter((path): path is string => typeof path === "string" && !path.startsWith("https://images.unsplash.com/"));
   const signed = await Promise.all(paths.map(async (path) => {
     const { data } = await supabase.storage.from("bar-media").createSignedUrl(path, 60 * 30);
     return [path, data?.signedUrl ?? null] as const;
   }));
   const signedUrls = new Map(signed);
-  const products = (productData ?? []).map((product) => ({ ...product, image_url: product.image_path ? signedUrls.get(product.image_path) ?? null : null })) as Product[];
+  const products = (productData ?? []).map((product) => ({
+    ...product,
+    image_url: product.image_path
+      ? product.image_path.startsWith("https://images.unsplash.com/")
+        ? product.image_path
+        : signedUrls.get(product.image_path) ?? null
+      : null,
+  })) as Product[];
   const categories = (categoryData ?? []).map((category) => ({
     ...(category as Category),
     products: products.filter((product) => product.category_id === category.id),
@@ -34,4 +42,3 @@ export const getPublicMenu = cache(async (slug: string): Promise<PublicMenu | nu
   const fontStyle = rawSettings && typeof rawSettings === "object" && !Array.isArray(rawSettings) && rawSettings.font_style === "quiet" ? "quiet" : "editorial";
   return { bar, categories, fontStyle };
 });
-

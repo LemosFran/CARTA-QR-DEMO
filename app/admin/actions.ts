@@ -11,6 +11,15 @@ function textValue(formData: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function isStockImageUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "images.unsplash.com" && /^\/photo-[a-zA-Z0-9-]+$/.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
 export async function createUploadUrlAction(kind: "product" | "logo" | "cover") {
   const { supabase, bar } = await currentBar();
   if (kind !== "product" && kind !== "logo" && kind !== "cover") throw new Error("Tipo de imagen inválido.");
@@ -60,7 +69,7 @@ export async function saveProductAction(formData: FormData) {
   const displayOrder = Number(textValue(formData, "display_order") || 0);
   const badge = textValue(formData, "badge") || null;
   if (!name || name.length > 100 || description.length > 320 || !categoryId || !Number.isFinite(price) || price < 0 || price > 9_999_999_999.99 || !Number.isInteger(displayOrder)) redirect("/admin_auth/products?error=invalid");
-  if (imagePath && !imagePath.startsWith(`${bar.id}/products/`)) redirect("/admin_auth/products?error=image");
+  if (imagePath && !imagePath.startsWith(`${bar.id}/products/`) && !isStockImageUrl(imagePath)) redirect("/admin_auth/products?error=image");
   const values = { bar_id: bar.id, category_id: categoryId, name, description: description || null, price, image_path: imagePath, is_available: formData.get("is_available") === "on", is_featured: formData.get("is_featured") === "on", badge, display_order: displayOrder };
   let oldImage: string | null = null;
   if (id) {
@@ -69,7 +78,7 @@ export async function saveProductAction(formData: FormData) {
   }
   const { error } = id ? await supabase.from("products").update(values).eq("id", id).eq("bar_id", bar.id) : await supabase.from("products").insert(values);
   if (error) redirect("/admin_auth/products?error=save");
-  if (oldImage && oldImage !== imagePath) await supabase.storage.from("bar-media").remove([oldImage]);
+  if (oldImage && oldImage !== imagePath && oldImage.startsWith(`${bar.id}/products/`)) await supabase.storage.from("bar-media").remove([oldImage]);
   revalidatePath("/admin_auth/products");
   revalidatePath("/admin_auth");
   revalidatePath("/");
@@ -82,7 +91,7 @@ export async function deleteProductAction(formData: FormData) {
   const { data: existing } = await supabase.from("products").select("image_path").eq("id", id).eq("bar_id", bar.id).maybeSingle();
   const { error } = await supabase.from("products").delete().eq("id", id).eq("bar_id", bar.id);
   if (error) redirect("/admin_auth/products?error=delete");
-  if (existing?.image_path) await supabase.storage.from("bar-media").remove([existing.image_path]);
+  if (existing?.image_path?.startsWith(`${bar.id}/products/`)) await supabase.storage.from("bar-media").remove([existing.image_path]);
   revalidatePath("/admin_auth/products");
   revalidatePath("/admin_auth");
   revalidatePath("/");
