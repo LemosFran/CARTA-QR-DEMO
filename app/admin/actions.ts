@@ -2,15 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { PRIMARY_BAR_SLUG } from "@/lib/single-bar";
+import { getAdminContext } from "@/lib/admin";
 
-async function currentBar() {
-  const supabase = createAdminClient();
-  const { data: bar } = await supabase.from("bars").select("id,name,slug,currency,is_active,description,primary_color,address,phone,instagram_url,logo_path,cover_path").eq("slug", PRIMARY_BAR_SLUG).maybeSingle();
-  if (!bar) redirect("/admin_auth/setup");
-  return { supabase, bar };
-}
+const currentBar = getAdminContext;
 
 function textValue(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -28,22 +22,6 @@ export async function createUploadUrlAction(kind: "product" | "logo" | "cover") 
   return { path, token: data.token };
 }
 
-export async function createBarAction(formData: FormData) {
-  const supabase = createAdminClient();
-  const name = textValue(formData, "name");
-  if (name.length < 2 || name.length > 100) redirect("/admin_auth/setup?error=invalid");
-  const { data: bar, error } = await supabase.from("bars").insert({ name, slug: PRIMARY_BAR_SLUG, created_by: null }).select("id").single();
-  if (error || !bar) {
-    console.error("Single establishment setup failed", { code: error?.code });
-    redirect(`/admin_auth/setup?error=${error?.code === "23505" ? "exists" : "database"}`);
-  }
-  const { error: settingsError } = await supabase.from("menu_settings").insert({ bar_id: bar.id });
-  if (settingsError) redirect("/admin_auth/setup?error=setup");
-  revalidatePath("/admin_auth");
-  revalidatePath("/");
-  redirect("/admin_auth");
-}
-
 export async function saveCategoryAction(formData: FormData) {
   const { supabase, bar } = await currentBar();
   const id = textValue(formData, "id");
@@ -51,7 +29,7 @@ export async function saveCategoryAction(formData: FormData) {
   const description = textValue(formData, "description");
   const type = textValue(formData, "type");
   const displayOrder = Number(textValue(formData, "display_order") || 0);
-  if (!name || (type !== "food" && type !== "drink") || !Number.isInteger(displayOrder)) redirect("/admin_auth/categories?error=invalid");
+  if (!name || name.length > 80 || description.length > 180 || (type !== "food" && type !== "drink") || !Number.isInteger(displayOrder)) redirect("/admin_auth/categories?error=invalid");
   const categoryType: "food" | "drink" = type === "food" ? "food" : "drink";
   const values = { bar_id: bar.id, name, description: description || null, type: categoryType, display_order: displayOrder, is_active: id ? formData.get("is_active") === "on" : true };
   const { error } = id ? await supabase.from("categories").update(values).eq("id", id).eq("bar_id", bar.id) : await supabase.from("categories").insert(values);
@@ -81,7 +59,7 @@ export async function saveProductAction(formData: FormData) {
   const imagePath = textValue(formData, "image_path") || null;
   const displayOrder = Number(textValue(formData, "display_order") || 0);
   const badge = textValue(formData, "badge") || null;
-  if (!name || !categoryId || !Number.isFinite(price) || price < 0 || !Number.isInteger(displayOrder)) redirect("/admin_auth/products?error=invalid");
+  if (!name || name.length > 100 || description.length > 320 || !categoryId || !Number.isFinite(price) || price < 0 || price > 9_999_999_999.99 || !Number.isInteger(displayOrder)) redirect("/admin_auth/products?error=invalid");
   if (imagePath && !imagePath.startsWith(`${bar.id}/products/`)) redirect("/admin_auth/products?error=image");
   const values = { bar_id: bar.id, category_id: categoryId, name, description: description || null, price, image_path: imagePath, is_available: formData.get("is_available") === "on", is_featured: formData.get("is_featured") === "on", badge, display_order: displayOrder };
   let oldImage: string | null = null;
@@ -117,9 +95,13 @@ export async function saveSettingsAction(formData: FormData) {
   const currency = textValue(formData, "currency").toUpperCase();
   const instagramUrl = textValue(formData, "instagram_url");
   const fontStyle = textValue(formData, "font_style");
-  if (!/^#[0-9A-Fa-f]{6}$/.test(primaryColor) || !/^[A-Z]{3}$/.test(currency) || (instagramUrl && !instagramUrl.startsWith("https://"))) redirect("/admin_auth/settings?error=invalid");
+  const name = textValue(formData, "name");
+  const description = textValue(formData, "description");
+  const address = textValue(formData, "address");
+  const phone = textValue(formData, "phone");
+  if (name.length < 2 || name.length > 100 || description.length > 500 || address.length > 180 || phone.length > 40 || !/^#[0-9A-Fa-f]{6}$/.test(primaryColor) || !/^[A-Z]{3}$/.test(currency) || (instagramUrl && !instagramUrl.startsWith("https://"))) redirect("/admin_auth/settings?error=invalid");
   if (fontStyle !== "editorial" && fontStyle !== "quiet") redirect("/admin_auth/settings?error=invalid");
-  const { error } = await supabase.from("bars").update({ name: textValue(formData, "name"), description: textValue(formData, "description") || null, primary_color: primaryColor, currency, address: textValue(formData, "address") || null, phone: textValue(formData, "phone") || null, instagram_url: instagramUrl || null }).eq("id", bar.id);
+  const { error } = await supabase.from("bars").update({ name, description: description || null, primary_color: primaryColor, currency, address: address || null, phone: phone || null, instagram_url: instagramUrl || null }).eq("id", bar.id);
   if (error) redirect("/admin_auth/settings?error=save");
   const { error: settingsError } = await supabase.from("menu_settings").update({ settings: { font_style: fontStyle } }).eq("bar_id", bar.id);
   if (settingsError) redirect("/admin_auth/settings?error=save");

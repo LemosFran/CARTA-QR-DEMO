@@ -111,9 +111,7 @@ npx supabase migration repair --status applied 20261230140037 --remote
 
 ## Rutas útiles
 
-- `/` — presentación del proyecto
 - `/` — carta pública fija del establecimiento
-- `/admin_auth` — panel de edición sin inicio de sesión
-- `/admin_auth/setup` — configurar el nombre del establecimiento una sola vez
+- `/admin_auth` — abre directamente el CRUD de productos; si la base está vacía, prepara una carta de ejemplo automáticamente
 
 Las fotos reales se guardan en el bucket privado `bar-media` y el menú recibe URLs firmadas de duración limitada. La muestra usa imágenes de Unsplash; para producción, cada local debe cargar sus propias fotos. [Licencia de Unsplash](https://unsplash.com/license).
