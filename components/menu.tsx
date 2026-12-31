@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import type { MenuType, PublicMenu } from "@/lib/types";
 import { formatPrice } from "@/lib/format-price";
 
-export function MenuExperience({ menu, demo = false }: { menu: PublicMenu; demo?: boolean }) {
+export function MenuExperience({ menu }: { menu: PublicMenu }) {
   const [type, setType] = useState<MenuType>("food");
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
@@ -17,13 +17,12 @@ export function MenuExperience({ menu, demo = false }: { menu: PublicMenu; demo?
 
   return (
     <main className={`menu-shell ${menu.fontStyle === "quiet" ? "font-quiet" : ""}`} style={{ "--brand": menu.bar.primary_color } as CSSProperties}>
-      {demo && <div className="demo-ribbon">Vista de muestra <span>·</span> el contenido se reemplazará con tu carta</div>}
       <header className="menu-hero">
         <div className="hero-photo" role="img" aria-label="Interior y propuesta gastronómica del establecimiento" style={menu.bar.cover_url ? { backgroundImage: `url("${menu.bar.cover_url}")` } : undefined} />
         <div className="hero-shade" />
         <div className="hero-topline">{menu.bar.logo_url ? <img className="hero-logo" src={menu.bar.logo_url} alt={`${menu.bar.name}, logo`} /> : <span className="hero-mark">C.</span>}<span className="hero-label">CARTA DE LA CASA</span></div>
         <div className="hero-copy">
-          <p className="eyebrow">COCINA DE BARRIO · CÓRDOBA</p>
+          <p className="eyebrow">LA CARTA DEL LOCAL</p>
           <h1>{menu.bar.name}</h1>
           {menu.bar.description && <p className="hero-description">{menu.bar.description}</p>}
           <div className="hero-meta">{menu.bar.address && <span>{menu.bar.address}</span>}{menu.bar.address && menu.bar.instagram_url && <i />}{menu.bar.instagram_url && <a href={menu.bar.instagram_url} target="_blank" rel="noreferrer">Instagram ↗</a>}</div>
@@ -32,7 +31,7 @@ export function MenuExperience({ menu, demo = false }: { menu: PublicMenu; demo?
       </header>
 
       <section className="menu-content" aria-label="Carta del establecimiento">
-        <div className="menu-intro"><div><p className="eyebrow ink">BUENO, ¿QUÉ SE TE ANTOJA?</p><h2>La carta<span>.</span></h2></div><p className="menu-note">Todo sale de nuestra cocina.<br />Preguntanos por opciones vegetarianas.</p></div>
+        <div className="menu-intro"><div><p className="eyebrow ink">BUENO, ¿QUÉ SE TE ANTOJA?</p><h2>La carta<span>.</span></h2></div><p className="menu-note">Comidas y bebidas<br />siempre al día.</p></div>
         <div className="menu-controls">
           <div className="segmented" role="tablist" aria-label="Tipo de carta">
             <button type="button" role="tab" aria-selected={type === "food"} className={type === "food" ? "selected" : ""} onClick={() => { setType("food"); setCategory("all"); }}>Comidas <span>01</span></button>
